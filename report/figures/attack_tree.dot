@@ -1,0 +1,18 @@
+digraph AT {
+  rankdir=TB; fontname="Liberation Serif"; node [fontname="Liberation Serif", fontsize=11, shape=box, style="rounded,filled", fillcolor="#Eef2f8"];
+  edge [fontname="Liberation Serif", fontsize=9];
+  G [label="МЕТА: виконати довільну\nкоманду на сервері DVWA", fillcolor="#F6D9D4"];
+  OR [label="OR", shape=diamond, fillcolor="#FBF1CF"];
+  A1 [label="Пряма ін'єкція команд\n(модуль exec)"];
+  A2 [label="Завантаження webshell\n(модуль upload, CWE-434)"];
+  A3 [label="Включення файлу\n(модуль fi, CWE-98)"];
+  A4 [label="CSRF -> ін'єкція команд\n(CWE-352 + CWE-78)"];
+  L1 [label="low: без фільтра\n'127.0.0.1; id'  (V-01)"];
+  L2 [label="medium: обхід '|'\n(V-02)"];
+  L3 [label="high: обхід голого '|'\n(V-03)"];
+  AND [label="AND: автентифікація\n+ рівень <= high\n+ відповідний обхід", shape=diamond, fillcolor="#DDEBD8"];
+  G -> OR;
+  OR -> A1; OR -> A2; OR -> A3; OR -> A4;
+  A1 -> AND; AND -> L1; AND -> L2; AND -> L3;
+  A2 -> AND; A3 -> AND; A4 -> AND;
+}

@@ -1,0 +1,27 @@
+digraph DFD {
+  rankdir=LR; fontname="Liberation Serif"; fontsize=12; bgcolor="white";
+  node [fontname="Liberation Serif", fontsize=11];
+  edge [fontname="Liberation Serif", fontsize=9, color="#444444"];
+  E1 [shape=box, style=filled, fillcolor="#E8EEF7", label="E1\nБраузер\nкористувача"];
+  E2 [shape=box, style=filled, fillcolor="#E8EEF7", label="E2\nСторонній сайт\n(CSRF)"];
+  P1 [shape=ellipse, style=filled, fillcolor="#DDEBD8", label="P1\nNginx-проксі"];
+  P2 [shape=ellipse, style=filled, fillcolor="#DDEBD8", label="P2\nPHP DVWA\n(Apache+mod_php)"];
+  P3 [shape=ellipse, style=filled, fillcolor="#F6D9D4", label="P3\nОболонка /bin/sh\n-> ping"];
+  DS1 [shape=cylinder, style=filled, fillcolor="#FBF1CF", label="DS1 MariaDB\n(users, guestbook)"];
+  DS2 [shape=cylinder, style=filled, fillcolor="#FBF1CF", label="DS2 Файли сесій"];
+  DS3 [shape=cylinder, style=filled, fillcolor="#FBF1CF", label="DS3 hackable/uploads"];
+  DS4 [shape=cylinder, style=filled, fillcolor="#FBF1CF", label="DS4 config.inc.php"];
+  E1 -> P1 [label="HTTP: форми, cookie\nsecurity/PHPSESSID"];
+  E2 -> P1 [label="CSRF-запит\n(браузер жертви)", style=dashed];
+  P1 -> P2 [label="proxy_pass"];
+  P2 -> P3 [label="рядок команди\nз даними користувача", color="#C0392B", penwidth=2];
+  P3 -> P2 [label="stdout -> HTML"];
+  P2 -> DS1 [label="SQL", dir=both];
+  P2 -> DS2 [label="сесія", dir=both];
+  P2 -> DS3 [label="upload / include", dir=both];
+  P2 -> DS4 [label="читання конфігу"];
+  subgraph cluster_srv { label="Межа довіри: сервер (контейнер)"; style=dashed; color="#888888";
+    P2; P3; DS1; DS2; DS3; DS4;
+    subgraph cluster_shell { label="TB-3: PHP | оболонка ОС"; style=dotted; color="#C0392B"; P3; }
+  }
+}
