@@ -1,0 +1,135 @@
+*   Trying 127.0.0.1:8080...
+* Established connection to 127.0.0.1 (127.0.0.1 port 8080) from 127.0.0.1 port 59154 
+* using HTTP/1.x
+=> Send header, 235 bytes (0xeb)
+0000: POST /vulnerabilities/exec/ HTTP/1.1
+0026: Host: 127.0.0.1:8080
+003c: User-Agent: curl/8.22.0
+0055: Accept: */*
+0062: Cookie: PHPSESSID=ae58865b220a37afd5fe3262b68f54ed; security=low
+00a4: Content-Length: 32
+00b8: Content-Type: application/x-www-form-urlencoded
+00e9: 
+=> Send data, 32 bytes (0x20)
+0000: ip=127.0.0.1%3B+id&Submit=Submit
+* upload completely sent off: 32 bytes
+<= Recv header, 17 bytes (0x11)
+0000: HTTP/1.1 200 OK
+<= Recv header, 22 bytes (0x16)
+0000: Server: nginx/1.27.3
+<= Recv header, 37 bytes (0x25)
+0000: Date: Wed, 25 Nov 2026 21:43:49 GMT
+<= Recv header, 39 bytes (0x27)
+0000: Content-Type: text/html;charset=utf-8
+<= Recv header, 22 bytes (0x16)
+0000: Content-Length: 5086
+<= Recv header, 24 bytes (0x18)
+0000: Connection: keep-alive
+<= Recv header, 25 bytes (0x19)
+0000: X-Powered-By: PHP/8.6.0
+<= Recv header, 40 bytes (0x28)
+0000: Expires: Tue, 23 Jun 2009 12:00:00 GMT
+<= Recv header, 42 bytes (0x2a)
+0000: Cache-Control: no-cache, must-revalidate
+<= Recv header, 18 bytes (0x12)
+0000: Pragma: no-cache
+<= Recv header, 23 bytes (0x17)
+0000: Vary: Accept-Encoding
+<= Recv header, 2 bytes (0x2)
+0000: 
+<= Recv data, 5086 bytes (0x13de)
+0000: <!DOCTYPE html>..<html lang="en-GB">...<head>...<meta http-equiv
+0040: ="Content-Type" content="text/html; charset=UTF-8" />....<title>
+0080: Vulnerability: Command Injection :: Damn Vulnerable Web Applicat
+00c0: ion (DVWA)</title>....<link rel="stylesheet" type="text/css" hre
+0100: f="../../dvwa/css/main.css" />....<link rel="icon" type="\image/
+0140: ico" href="../../favicon.ico" />....<script type="text/javascrip
+0180: t" src="../../dvwa/js/dvwaPage.js"></script>...</head>...<body c
+01c0: lass="home light">...<div id="container">.....<div id="header">.
+0200: .....<img src="../../dvwa/images/logo.png" alt="Damn Vulnerable 
+0240: Web Application" />.                <a href="#" onclick="javascr
+0280: ipt:toggleTheme();" class="theme-icon" title="Toggle theme betwe
+02c0: en light and dark.">.                    <img src="../../dvwa/im
+0300: ages/theme-light-dark.png" alt="Damn Vulnerable Web Application"
+0340:  />.                </a>....</div>.....<div id="main_menu">.....
+0380: .<div id="main_menu_padded">.....<ul class="menuBlocks"><li clas
+03c0: s=""><a href="../../.">Home</a></li>.<li class=""><a href="../..
+0400: /instructions.php">Instructions</a></li>.<li class=""><a href=".
+0440: ./../setup.php">Setup / Reset DB</a></li>.</ul><ul class="menuBl
+0480: ocks"><li class=""><a href="../../vulnerabilities/brute/">Brute 
+04c0: Force</a></li>.<li class="selected"><a href="../../vulnerabiliti
+0500: es/exec/">Command Injection</a></li>.<li class=""><a href="../..
+0540: /vulnerabilities/csrf/">CSRF</a></li>.<li class=""><a href="../.
+0580: ./vulnerabilities/fi/.?page=include.php">File Inclusion</a></li>
+05c0: .<li class=""><a href="../../vulnerabilities/upload/">File Uploa
+0600: d</a></li>.<li class=""><a href="../../vulnerabilities/captcha/"
+0640: >Insecure CAPTCHA</a></li>.<li class=""><a href="../../vulnerabi
+0680: lities/sqli/">SQL Injection</a></li>.<li class=""><a href="../..
+06c0: /vulnerabilities/sqli_blind/">SQL Injection (Blind)</a></li>.<li
+0700:  class=""><a href="../../vulnerabilities/weak_id/">Weak Session 
+0740: IDs</a></li>.<li class=""><a href="../../vulnerabilities/xss_d/"
+0780: >XSS (DOM)</a></li>.<li class=""><a href="../../vulnerabilities/
+07c0: xss_r/">XSS (Reflected)</a></li>.<li class=""><a href="../../vul
+0800: nerabilities/xss_s/">XSS (Stored)</a></li>.<li class=""><a href=
+0840: "../../vulnerabilities/csp/">CSP Bypass</a></li>.<li class=""><a
+0880:  href="../../vulnerabilities/javascript/">JavaScript Attacks</a>
+08c0: </li>.<li class=""><a href="../../vulnerabilities/authbypass/">A
+0900: uthorisation Bypass</a></li>.<li class=""><a href="../../vulnera
+0940: bilities/open_redirect/">Open HTTP Redirect</a></li>.<li class="
+0980: "><a href="../../vulnerabilities/cryptography/">Cryptography</a>
+09c0: </li>.<li class=""><a href="../../vulnerabilities/api/">API</a><
+0a00: /li>.</ul><ul class="menuBlocks"><li class=""><a href="../../sec
+0a40: urity.php">DVWA Security</a></li>.<li class=""><a href="../../ph
+0a80: pinfo.php">PHP Info</a></li>.<li class=""><a href="../../about.p
+0ac0: hp">About</a></li>.</ul><ul class="menuBlocks"><li class=""><a h
+0b00: ref="../../logout.php">Logout</a></li>.</ul>.....</div>.....</di
+0b40: v>.....<div id="main_body">......
+0b63: <div class="body_padded">
+0b7e: .<h1>Vulnerability: Command Injection</h1>
+0baa: 
+0bac: .<div class="vulnerable_code_area">
+0bd1: ..<h2>Ping a device</h2>
+0beb: 
+0bed: ..<form name="ping" action="#" method="post">
+0c1c: ...<p>
+0c24: ....Enter an IP address:
+0c3e: ....<input type="text" name="ip" size="30">
+0c6b: ....<input type="submit" name="Submit" value="Submit">
+0ca3: ...</p>.
+0cad: ..</form>
+0cb8: ..<pre>PING 127.0.0.1 (127.0.0.1) 56(84) bytes of data..64 bytes
+0cf8:  from 127.0.0.1: icmp_seq=1 ttl=64 time=0.063 ms.64 bytes from 1
+0d38: 27.0.0.1: icmp_seq=2 ttl=64 time=0.042 ms.64 bytes from 127.0.0.
+0d78: 1: icmp_seq=3 ttl=64 time=0.088 ms.64 bytes from 127.0.0.1: icmp
+0db8: _seq=4 ttl=64 time=0.060 ms..--- 127.0.0.1 ping statistics ---.4
+0df8:  packets transmitted, 4 received, 0% packet loss, time 3054ms.rt
+0e38: t min/avg/max/mdev = 0.042/0.063/0.088/0.016 ms.uid=33(www-data)
+0e78:  gid=33(www-data) groups=33(www-data).</pre>
+0ea6: .</div>
+0eaf: 
+0eb1: .<h2>More Information</h2>
+0ecd: .<ul>
+0ed4: ..<li><a href="https://www.scribd.com/doc/2530476/Php-Endangers-
+0f14: Remote-Code-Execution" target="_blank">https://www.scribd.com/do
+0f54: c/2530476/Php-Endangers-Remote-Code-Execution</a></li>
+0f8c: ..<li><a href="http://www.ss64.com/bash/" target="_blank">http:/
+0fcc: /www.ss64.com/bash/</a></li>
+0fea: ..<li><a href="http://www.ss64.com/nt/" target="_blank">http://w
+102a: ww.ss64.com/nt/</a></li>
+1044: ..<li><a href="https://owasp.org/www-community/attacks/Command_I
+1084: njection" target="_blank">https://owasp.org/www-community/attack
+10c4: s/Command_Injection</a></li>
+10e2: .</ul>
+10ea: </div>......<br /><br />..........</div>.....<div class="clear">
+112a: ....</div>.....<div id="system_info">.....<input type="button" v
+116a: alue="View Help" class="popup_button" id='help_button' data-help
+11aa: -url='../../vulnerabilities/view_help.php?id=exec&security=low&l
+11ea: ocale=en' )"> <input type="button" value="View Source" class="po
+122a: pup_button" id='source_button' data-source-url='../../vulnerabil
+126a: ities/view_source.php?id=exec&security=low' )"> <div align="left
+12aa: "><em>Username:</em> admin<br /><em>Security Level:</em> low<br 
+12ea: /><em>Locale:</em> en<br /><em>SQLi DB:</em> mysql</div>....</di
+132a: v>.....<div id="footer">......<p>Damn Vulnerable Web Application
+136a:  (DVWA)</p>.....<script src='../../dvwa/js/add_event_listeners.j
+13aa: s'></script>.....</div>....</div>...</body>..</html>
+* Connection #0 to host 127.0.0.1:8080 left intact

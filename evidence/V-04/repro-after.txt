@@ -1,0 +1,44 @@
+[V-04] Завантаження v04shell.php у hackable/uploads/ (security=low)
+		Your image was not uploaded. We can only accept JPEG, PNG or GIF images.
+	
+
+	More Information
+	
+		https://owasp.org/www-community/vulnerabilities/Unrestricted_File_Upload
+		https://www.acunetix.com/websitesecurity/upload-forms-threat/
+	
+
+				
+				
+
+			
+
+			
+			
+
+			
+				  Username: adminSecurity Level: lowLocale: enSQLi DB: mysql
+			
+
+			
+
+				Damn Vulnerable Web Application (DVWA)
+				
+
+			
+
+		
+
+	
+
+[V-04] Виклик завантаженого файлу як PHP:
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
+<html><head>
+<title>404 Not Found</title>
+</head><body>
+<h1>Not Found</h1>
+<p>The requested URL was not found on this server.</p>
+<hr>
+<address>Apache/2.4.71 (Debian) Server at 127.0.0.1 Port 8080</address>
+</body></html>
+[V-04] не відтворено (ймовірно, виправлено)

