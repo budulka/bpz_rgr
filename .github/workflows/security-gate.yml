@@ -1,0 +1,70 @@
+name: security-gate
+
+# Quality gate РГР (варіант 23 + синергія з ЛР6):
+#   - статичний аналіз власним правилом Semgrep (CWE-78);
+#   - юніт-тести валідації (PHPUnit);
+#   - регресійні e2e-тести «чорної скриньки» проти піднятого стенда (pytest).
+# Складання БЛОКУЄТЬСЯ за наявності знахідок рівня HIGH (severity: ERROR) власного правила.
+# На базовій лінії (вразливий код) job `sast-gate` червоний (6 знахідок CWE-78);
+# після виправлень — зелений (0 знахідок).
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  sast-gate:
+    name: SAST gate (CWE-78, block on HIGH)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Semgrep
+        run: pipx install semgrep==1.86.0
+      - name: Run custom OS-command-injection rule (fail on any HIGH finding)
+        run: |
+          # --error: ненульовий код виходу за наявності знахідок -> блокує складання.
+          semgrep scan --error --severity ERROR \
+            --config semgrep-rules/php-os-command-injection.yml \
+            --metrics=off app/
+      - name: Semgrep rule unit tests (--test)
+        run: semgrep --test --config semgrep-rules/ semgrep-rules/tests/ --metrics=off
+
+  unit-tests:
+    name: PHPUnit (validation)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+      - name: Fetch PHPUnit
+        run: curl -sSL -o phpunit.phar https://phar.phpunit.de/phpunit-11.phar
+      - name: Run unit tests
+        run: php phpunit.phar --no-configuration tests/unit
+
+  e2e-tests:
+    name: Regression e2e (pytest vs stand)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build & start isolated stand
+        run: |
+          docker compose up -d --build
+          # Чекаємо, доки застосунок відповідає
+          for i in $(seq 1 60); do
+            code=$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/login.php || true)
+            [ "$code" = "200" ] && break; sleep 2
+          done
+          # Ініціалізація БД DVWA
+          curl -s http://127.0.0.1:8080/setup.php -o /dev/null
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install test deps
+        run: pip install pytest requests
+      - name: Run regression tests
+        run: pytest tests/security -q
+      - name: Tear down
+        if: always()
+        run: docker compose down -v

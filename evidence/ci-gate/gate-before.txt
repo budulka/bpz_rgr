@@ -1,0 +1,58 @@
+=== GATE on BASELINE (vulnerable) ===
+               
+               
+┌─────────────┐
+│ Scan Status │
+└─────────────┘
+  Scanning 249 files tracked by git with 1 Code rule:
+  Scanning 169 files.
+                
+                
+┌──────────────┐
+│ Scan Summary │
+└──────────────┘
+
+Ran 1 rule on 169 files: 6 findings.
+                   
+                   
+┌─────────────────┐
+│ 6 Code Findings │
+└─────────────────┘
+                                                                
+    /tmp/tmp.9KnjRRp7s7/app/vulnerabilities/exec/source/high.php
+   ❯❯❱ semgrep-rules.php-os-command-injection
+          Виявлено потенційне впровадження команд ОС (CWE-78). Недовірені дані з HTTP-джерела ($_GET / $_POST
+          / $_REQUEST / $_COOKIE) потрапляють у функцію виконання команд оболонки (shell_exec / exec / system
+          / passthru / popen / proc_open або оператор зворотних лапок) без санітизації. Зловмисник може      
+          впровадити довільні команди ОС. Використайте escapeshellarg() для екранування аргументів або сувору
+          валідацію входу (наприклад filter_var(..., FILTER_VALIDATE_IP) чи net_validate_ip()).              
+                                                                                                             
+           26┆ $cmd = shell_exec( 'ping  ' . $target );
+            ⋮┆----------------------------------------
+           30┆ $cmd = shell_exec( 'ping  -c 4 ' . $target );
+                                                               
+    /tmp/tmp.9KnjRRp7s7/app/vulnerabilities/exec/source/low.php
+   ❯❯❱ semgrep-rules.php-os-command-injection
+          Виявлено потенційне впровадження команд ОС (CWE-78). Недовірені дані з HTTP-джерела ($_GET / $_POST
+          / $_REQUEST / $_COOKIE) потрапляють у функцію виконання команд оболонки (shell_exec / exec / system
+          / passthru / popen / proc_open або оператор зворотних лапок) без санітизації. Зловмисник може      
+          впровадити довільні команди ОС. Використайте escapeshellarg() для екранування аргументів або сувору
+          валідацію входу (наприклад filter_var(..., FILTER_VALIDATE_IP) чи net_validate_ip()).              
+                                                                                                             
+           10┆ $cmd = shell_exec( 'ping  ' . $target );
+            ⋮┆----------------------------------------
+           14┆ $cmd = shell_exec( 'ping  -c 4 ' . $target );
+                                                                  
+    /tmp/tmp.9KnjRRp7s7/app/vulnerabilities/exec/source/medium.php
+   ❯❯❱ semgrep-rules.php-os-command-injection
+          Виявлено потенційне впровадження команд ОС (CWE-78). Недовірені дані з HTTP-джерела ($_GET / $_POST
+          / $_REQUEST / $_COOKIE) потрапляють у функцію виконання команд оболонки (shell_exec / exec / system
+          / passthru / popen / proc_open або оператор зворотних лапок) без санітизації. Зловмисник може      
+          впровадити довільні команди ОС. Використайте escapeshellarg() для екранування аргументів або сувору
+          валідацію входу (наприклад filter_var(..., FILTER_VALIDATE_IP) чи net_validate_ip()).              
+                                                                                                             
+           19┆ $cmd = shell_exec( 'ping  ' . $target );
+            ⋮┆----------------------------------------
+           23┆ $cmd = shell_exec( 'ping  -c 4 ' . $target );
+
+EXIT CODE (baseline) = 1
