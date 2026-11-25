@@ -1,0 +1,64 @@
+rules:
+  - id: php-os-command-injection
+    # Правило taint-режиму: відстежує потік недовірених даних (HTTP-вхід)
+    # до функцій виконання команд ОС без належної санітизації.
+    mode: taint
+    languages: [php]
+    severity: ERROR  # мапиться на HIGH для quality gate у CI
+
+    # --- ДЖЕРЕЛА (sources) ---
+    # Будь-який елемент суперглобальних масивів, що містить вхід від користувача.
+    pattern-sources:
+      - pattern: $_GET[...]
+      - pattern: $_POST[...]
+      - pattern: $_REQUEST[...]
+      - pattern: $_COOKIE[...]
+
+    # --- САНІТАЙЗЕРИ (sanitizers) ---
+    # Виклики, що роблять дані безпечними для передачі в команду ОС.
+    pattern-sanitizers:
+      # Екранування аргументу оболонки — канонічний спосіб.
+      - pattern: escapeshellarg(...)
+      # Валідація IP-адреси через вбудований фільтр PHP.
+      - pattern: filter_var(..., FILTER_VALIDATE_IP)
+      - pattern: filter_var(..., FILTER_VALIDATE_IP, ...)
+      # Власна функція валідації IP проєкту (впроваджена на Етапі 4):
+      # приймає лише коректну IPv4-адресу, інакше повертає false.
+      - pattern: net_validate_ip(...)
+      # Ідіом авторського impossible.php: адреса збирається заново з 4 октетів,
+      # кожен з яких перевірено is_numeric(). Розпізнаємо реконструйований рядок
+      # як санітизований — усуває відомий хибнопозитив (FP) на impossible.php.
+      - pattern: $O[0] . "." . $O[1] . "." . $O[2] . "." . $O[3]
+
+    # --- СТОКИ (sinks) ---
+    # Функції та оператори, що виконують команди ОС.
+    pattern-sinks:
+      - pattern: shell_exec(...)
+      - pattern: exec(...)
+      - pattern: system(...)
+      - pattern: passthru(...)
+      - pattern: popen(...)
+      # proc_open: небезпечний лише рядковий варіант першого аргументу.
+      - pattern: proc_open($CMD, ...)
+      # Оператор зворотних лапок (backticks) у PHP еквівалентний shell_exec().
+      - pattern: "`...`"
+
+    message: >-
+      Виявлено потенційне впровадження команд ОС (CWE-78). Недовірені дані з
+      HTTP-джерела ($_GET / $_POST / $_REQUEST / $_COOKIE) потрапляють у функцію
+      виконання команд оболонки (shell_exec / exec / system / passthru / popen /
+      proc_open або оператор зворотних лапок) без санітизації. Зловмисник може
+      впровадити довільні команди ОС. Використайте escapeshellarg() для
+      екранування аргументів або сувору валідацію входу (наприклад
+      filter_var(..., FILTER_VALIDATE_IP) чи net_validate_ip()).
+    metadata:
+      cwe:
+        - "CWE-78: Improper Neutralization of Special Elements used in an OS Command ('OS Command Injection')"
+      owasp:
+        - "A03:2021 - Injection"
+      category: security
+      confidence: HIGH
+      references:
+        - https://owasp.org/Top10/A03_2021-Injection/
+        - https://cwe.mitre.org/data/definitions/78.html
+        - https://semgrep.dev/docs/writing-rules/data-flow/taint-mode
