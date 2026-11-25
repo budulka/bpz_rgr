@@ -1,0 +1,21 @@
+# Докази ізоляції стенда (2026-11-25T23:19:25+02:00)
+
+$ docker-compose ps
+NAME               IMAGE                                   COMMAND                  SERVICE   CREATED          STATUS          PORTS
+rgr-dvwa-db-1      docker.io/library/mariadb:10.11.10      "docker-entrypoint.s…"   db        25 seconds ago   Up 24 seconds   3306/tcp
+rgr-dvwa-dvwa-1    rgr-dvwa-app:local                      "docker-php-entrypoi…"   dvwa      25 seconds ago   Up 24 seconds   80/tcp
+rgr-dvwa-proxy-1   docker.io/library/nginx:1.27.3-alpine   "/docker-entrypoint.…"   proxy     25 seconds ago   Up 24 seconds   127.0.0.1:8080->80/tcp
+
+$ docker-compose exec dvwa sh -c "curl -sS -m 5 https://example.com"
+curl: (6) Could not resolve host: example.com
+exit=6
+
+$ docker-compose exec dvwa sh -c "ping -c1 -W2 1.1.1.1"
+ping: connect: Network is unreachable
+exit=2
+
+$ ss -tlnp | grep 8080
+LISTEN 0      4096       127.0.0.1:8080       0.0.0.0:*   
+
+$ docker network inspect rgr-dvwa_backend (Internal)
+Internal=true
