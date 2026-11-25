@@ -1,30 +1,31 @@
 <?php
+/*
+ * РГР варіант 23 — ВИПРАВЛЕНО (було: чорний список str_replace('&&',';'), рівень medium — обходився через '|').
+ * CWE-78/CWE-88: валідація IPv4 за білим списком + запуск ping без оболонки (proc_open з масивом).
+ * CWE-352: додано перевірку анти-CSRF токена (checkToken) — закриває ланцюжок V-06.
+ * Детальне порівняння з impossible.php — у звіті, Розділ 4.
+ */
 
-if( isset( $_POST[ 'Submit' ]  ) ) {
-	// Get input
-	$target = $_REQUEST[ 'ip' ];
+require_once DVWA_WEB_PAGE_TO_ROOT . 'dvwa/includes/net_validate.php';
 
-	// Set blacklist
-	$substitutions = array(
-		'&&' => '',
-		';'  => '',
-	);
+if( isset( $_POST[ 'Submit' ] ) ) {
+	// CWE-352: перевірка анти-CSRF токена
+	checkToken( $_REQUEST[ 'user_token' ], $_SESSION[ 'session_token' ], 'index.php' );
 
-	// Remove any of the characters in the array (blacklist).
-	$target = str_replace( array_keys( $substitutions ), $substitutions, $target );
+	// CWE-78/88: приймаємо ЛИШЕ коректну IPv4-адресу (білий список), інакше — відмова
+	$target = net_validate_ip( $_REQUEST[ 'ip' ] );
 
-	// Determine OS and execute the ping command.
-	if( stristr( php_uname( 's' ), 'Windows NT' ) ) {
-		// Windows
-		$cmd = shell_exec( 'ping  ' . $target );
+	if( $target === false ) {
+		$html .= '<pre>ERROR: You have entered an invalid IP.</pre>';
 	}
 	else {
-		// *nix
-		$cmd = shell_exec( 'ping  -c 4 ' . $target );
+		// Виконання без оболонки → метасимволи не інтерпретуються
+		$cmd = net_safe_ping( $target );
+		$html .= '<pre>' . htmlspecialchars( $cmd ) . '</pre>';
 	}
-
-	// Feedback for the end user
-	$html .= "<pre>{$cmd}</pre>";
 }
+
+// Згенерувати новий анти-CSRF токен для форми
+generateSessionToken();
 
 ?>

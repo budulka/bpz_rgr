@@ -45,8 +45,9 @@ $page[ 'body' ] .= "
 				<input type=\"submit\" name=\"Submit\" value=\"Submit\">
 			</p>\n";
 
-if( $vulnerabilityFile == 'impossible.php' )
-	$page[ 'body' ] .= "			" . tokenField();
+// РГР варіант 23: анти-CSRF токен рендериться для ВСІХ рівнів (усі виправлені рівні
+// перевіряють checkToken; раніше токен був лише на impossible).
+$page[ 'body' ] .= "			" . tokenField();
 
 $page[ 'body' ] .= "
 		</form>

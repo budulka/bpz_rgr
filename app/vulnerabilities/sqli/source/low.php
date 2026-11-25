@@ -1,4 +1,11 @@
 <?php
+/*
+ * РГР варіант 23 — ВИПРАВЛЕНО (було: "... WHERE user_id = '$id'" — конкатенація → SQLi).
+ * CWE-89 SQL Injection. Захист: ПІДГОТОВЛЕНІ ЗАПИТИ з параметрами (prepared statements),
+ * дані ніколи не стають частиною тексту SQL. Підхід узгоджено з авторським impossible.php (PDO);
+ * тут використано mysqli prepared statements відповідно до наявного з'єднання модуля.
+ * (Окремо: зберігання паролів MD5 — CWE-916 — розглянуто в рекомендаціях, Розділ 5 звіту.)
+ */
 
 if( isset( $_REQUEST[ 'Submit' ] ) ) {
 	// Get input
@@ -6,51 +13,39 @@ if( isset( $_REQUEST[ 'Submit' ] ) ) {
 
 	switch ($_DVWA['SQLI_DB']) {
 		case MYSQL:
-			// Check database
-			$query  = "SELECT first_name, last_name FROM users WHERE user_id = '$id';";
-			$result = mysqli_query($GLOBALS["___mysqli_ston"],  $query ) or die( '<pre>' . ((is_object($GLOBALS["___mysqli_ston"])) ? mysqli_error($GLOBALS["___mysqli_ston"]) : (($___mysqli_res = mysqli_connect_error()) ? $___mysqli_res : false)) . '</pre>' );
+			$con = $GLOBALS["___mysqli_ston"];
+			$stmt = mysqli_prepare( $con, "SELECT first_name, last_name FROM users WHERE user_id = ?" );
+			if( $stmt === false ) {
+				die( '<pre>' . mysqli_error( $con ) . '</pre>' );
+			}
+			mysqli_stmt_bind_param( $stmt, "s", $id );
+			mysqli_stmt_execute( $stmt );
+			$result = mysqli_stmt_get_result( $stmt );
 
-			// Get results
 			while( $row = mysqli_fetch_assoc( $result ) ) {
-				// Get values
 				$first = $row["first_name"];
 				$last  = $row["last_name"];
-
-				// Feedback for end user
-				$html .= "<pre>ID: {$id}<br />First name: {$first}<br />Surname: {$last}</pre>";
+				$html .= "<pre>ID: " . htmlspecialchars( $id ) . "<br />First name: {$first}<br />Surname: {$last}</pre>";
 			}
 
-			mysqli_close($GLOBALS["___mysqli_ston"]);
+			mysqli_stmt_close( $stmt );
+			mysqli_close( $con );
 			break;
 		case SQLITE:
 			global $sqlite_db_connection;
 
-			#$sqlite_db_connection = new SQLite3($_DVWA['SQLITE_DB']);
-			#$sqlite_db_connection->enableExceptions(true);
-
-			$query  = "SELECT first_name, last_name FROM users WHERE user_id = '$id';";
-			#print $query;
-			try {
-				$results = $sqlite_db_connection->query($query);
-			} catch (Exception $e) {
-				echo 'Caught exception: ' . $e->getMessage();
-				exit();
-			}
-
+			$stmt = $sqlite_db_connection->prepare( 'SELECT first_name, last_name FROM users WHERE user_id = :id' );
+			$stmt->bindValue( ':id', $id, SQLITE3_TEXT );
+			$results = $stmt->execute();
 			if ($results) {
 				while ($row = $results->fetchArray()) {
-					// Get values
 					$first = $row["first_name"];
 					$last  = $row["last_name"];
-
-					// Feedback for end user
-					$html .= "<pre>ID: {$id}<br />First name: {$first}<br />Surname: {$last}</pre>";
+					$html .= "<pre>ID: " . htmlspecialchars( $id ) . "<br />First name: {$first}<br />Surname: {$last}</pre>";
 				}
-			} else {
-				echo "Error in fetch ".$sqlite_db->lastErrorMsg();
 			}
 			break;
-	} 
+	}
 }
 
 ?>
