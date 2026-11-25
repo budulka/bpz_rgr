@@ -1,0 +1,35 @@
+# Ізольований стенд DVWA для РГР (варіант 23). Усі облікові дані — синтетичні.
+name: rgr-dvwa
+
+services:
+  dvwa:
+    build: ./app                 # збирається з коду в app/ (тут і будуть виправлення)
+    image: rgr-dvwa-app:local
+    environment:
+      DB_SERVER: db
+    depends_on: [db]
+    networks: [backend]          # без ports: — доступ лише через proxy
+
+  db:
+    image: docker.io/library/mariadb:10.11.10
+    environment:
+      MYSQL_ROOT_PASSWORD: synthetic-root-pw
+      MYSQL_DATABASE: dvwa
+      MYSQL_USER: dvwa
+      MYSQL_PASSWORD: p@ssw0rd   # збігається з дефолтом config.inc.php.dist DVWA
+    volumes: [dbdata:/var/lib/mysql]
+    networks: [backend]
+
+  proxy:
+    image: docker.io/library/nginx:1.27.3-alpine
+    volumes: [./infra/nginx.conf:/etc/nginx/conf.d/default.conf:ro]
+    ports: ["127.0.0.1:8080:80"] # лише localhost
+    depends_on: [dvwa]
+    networks: [backend, frontend]
+
+networks:
+  backend: { internal: true }    # немає маршруту назовні
+  frontend: {}
+
+volumes:
+  dbdata:
