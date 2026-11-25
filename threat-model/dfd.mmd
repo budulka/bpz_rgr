@@ -1,0 +1,68 @@
+%% DFD Рівня 1 для DVWA (варіант 23, профіль «Ін'єкції команд ОС», CWE-78)
+%% Ціль: DVWA @ 502ac150ce37c20ca6e04cab7c5ca959f315f2d0, ізольований Docker-стенд
+%% Легенда: E — зовнішня сутність, P — процес, DS — сховище даних, DF — потік даних (ребра),
+%%          пунктирні subgraph — межі довіри (TB — Trust Boundary).
+
+flowchart LR
+    %% ---------- Зовнішні сутності ----------
+    E1(["E1 · Браузер користувача<br/>(анонім / автентифікований)"])
+    E2(["E2 · Зовнішній сторонній сайт<br/>(джерело CSRF)"])
+
+    %% ---------- Межа 1: мережа користувача | хост стенда ----------
+    subgraph TB1 ["Межа довіри TB-1: браузер (клієнт) | сервер"]
+        direction LR
+        P1["P1 · Nginx-проксі<br/>127.0.0.1:8080 → dvwa:80"]
+    end
+
+    %% ---------- Межа 2: контейнер веб-застосунку ----------
+    subgraph TB2 ["Межа довіри TB-2: контейнер dvwa (Apache + mod_php, користувач www-data)"]
+        direction TB
+        P2["P2 · PHP-застосунок DVWA<br/>(login, security, exec, upload, fi, sqli, setup, phpinfo)"]
+
+        %% ---------- Межа 3: PHP | оболонка ОС (КЛЮЧОВА для профілю) ----------
+        subgraph TB3 ["Межа довіри TB-3: PHP | оболонка ОС  ← КЛЮЧОВА (рядок → код, що виконується)"]
+            direction TB
+            P3["P3 · Оболонка /bin/sh → ping<br/>(окремий процес, shell_exec)"]
+        end
+
+        DS2[("DS2 · Файли сесій PHP<br/>/tmp/sess_*")]
+        DS3[("DS3 · hackable/uploads/<br/>(завантажені файли)")]
+        DS4[("DS4 · config/config.inc.php<br/>(пароль БД, рівень за замовч.)")]
+    end
+
+    %% ---------- Межа 4: внутрішня мережа backend ----------
+    subgraph TB4 ["Межа довіри TB-4: мережа backend (internal: true, без виходу назовні)"]
+        direction TB
+        DS1[("DS1 · MariaDB<br/>dvwa.users (MD5), dvwa.guestbook")]
+    end
+
+    %% ---------- Потоки даних ----------
+    E1 -- "DF1: HTTP-запит (форми, cookie PHPSESSID + security, user_token)" --> P1
+    P1 -- "DF2: проксіювання HTTP → dvwa:80" --> P2
+    P2 -- "DF3: HTTP-відповідь (HTML)" --> P1
+    P1 -- "DF4: HTTP-відповідь → браузер" --> E1
+
+    E2 -- "DF5: CSRF — авто-сабміт форми через браузер жертви" --> E1
+
+    P2 -- "DF6: рядок команди 'ping -c 4 ' . target  (ДАНІ КОРИСТУВАЧА перетинають TB-3)" --> P3
+    P3 -- "DF7: stdout команди → вставляється у HTML-відповідь" --> P2
+
+    P2 -- "DF8: SQL-запити (читання/запис)" --> DS1
+    DS1 -- "DF9: набір рядків" --> P2
+
+    P2 -- "DF10: читання конфігу (креденшели БД)" --> DS4
+    P2 -- "DF11: запис завантаженого файлу" --> DS3
+    DS3 -- "DF12: include/read файлу (модуль fi) → може виконатись як PHP" --> P2
+    P2 -- "DF13: читання/запис сесії" --> DS2
+    DS2 -- "DF14: дані сесії" --> P2
+
+    %% ---------- Бічне переміщення після CMDi ----------
+    P3 -. "DF15: бічне переміщення — з оболонки до конфігу й БД" .-> DS4
+    P3 -. "DF16: бічне переміщення — клієнт mysql до DS1 креденшелами з DS4" .-> DS1
+
+    classDef store fill:#fff3cd,stroke:#997404,color:#000;
+    classDef proc fill:#cfe2ff,stroke:#084298,color:#000;
+    classDef shell fill:#f8d7da,stroke:#842029,color:#000;
+    class DS1,DS2,DS3,DS4 store;
+    class P1,P2 proc;
+    class P3 shell;
