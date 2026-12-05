@@ -125,6 +125,7 @@ def figure(path, num, caption, width_mm=160):
     from docx.shared import Mm as _Mm
     p = doc.add_paragraph(); p.alignment = WD_ALIGN_PARAGRAPH.CENTER
     p.paragraph_format.space_before = Pt(6)
+    p.paragraph_format.keep_with_next = True   # підпис не відривається від рисунка
     p.add_run().add_picture(path, width=_Mm(width_mm))
     c = doc.add_paragraph(); c.alignment = WD_ALIGN_PARAGRAPH.CENTER
     c.paragraph_format.space_after = Pt(6)
@@ -456,7 +457,10 @@ vuln_card("01","Ін'єкція команд ОС (рівень low)",
     "/bin/sh інтерпретує метасимволи. Жодної фільтрації немає.",
     "Через форму / curl надіслано ip=«127.0.0.1; id». Крапка з комою розділяє команди.",
     "У відповіді після виводу ping з'являється uid=33(www-data) gid=33(www-data) — команда id "
-    "виконана. evidence/V-01/ (http-trace.txt, response.html), scripts/reproduce/v01.sh.")
+    "виконана (рисунок 3.1). evidence/V-01/ (http-trace.txt, response.html), scripts/reproduce/v01.sh.")
+figure(os.path.join(FIG,"v01_before.png"), "3.1",
+       "Відповідь стенда до виправлення на ip=«127.0.0.1; id» (рівень low): після виводу ping — "
+       "результат команди id", width_mm=140)
 
 vuln_card("02","Обхід чорного списку (рівень medium)",
     "POST /vulnerabilities/exec/; vulnerabilities/exec/source/medium.php",
@@ -476,8 +480,11 @@ vuln_card("03","Обхід чорного списку (рівень high)",
     "Денілист видаляє '|| & ; \\'| \\' - $ ( ) `', зокрема послідовність '| ' (конвеєр із "
     "пробілом), але НЕ голий символ '|'. Це дефект самого чорного списку.",
     "Надіслано ip=«127.0.0.1|id» (конвеєр без пробілу) — проходить повз денілист.",
-    "У відповіді присутній uid=33(www-data): денілист high обійдено. evidence/V-03/, v03.sh. "
+    "У відповіді присутній uid=33(www-data): денілист high обійдено (рисунок 3.2). evidence/V-03/, v03.sh. "
     "V-02/V-03 — найсильніший аргумент тези «фільтрація маскує, а не усуває причину».")
+figure(os.path.join(FIG,"v03_before.png"), "3.2",
+       "Відповідь стенда до виправлення на ip=«127.0.0.1|id» (рівень high): чорний список обійдено",
+       width_mm=140)
 
 vuln_card("04","Завантаження файлу з виконанням коду (upload)",
     "POST /vulnerabilities/upload/; vulnerabilities/upload/source/low.php",
@@ -548,8 +555,13 @@ code_block(
 para("У low.php/medium.php/high.php тепер: перевірка checkToken() (анти-CSRF, закриває V-06), "
      "net_validate_ip() і — у разі успіху — net_safe_ping(); інакше повертається «ERROR: You "
      "have entered an invalid IP». Форма exec/index.php тепер рендерить user_token для всіх "
-     "рівнів. Виправлення зроблено саме у вразливих файлах, а не перемиканням на impossible.",
+     "рівнів. Виправлення зроблено саме у вразливих файлах, а не перемиканням на impossible. "
+     "Відповідь виправленого стенда на навантаження V-01 наведено на рисунку 4.1; для V-02 і V-03 "
+     "відповідь та сама (evidence/V-0N/response-after.html).",
      space_before=4)
+figure(os.path.join(FIG,"v01_after.png"), "4.1",
+       "Відповідь стенда після виправлення на те саме навантаження ip=«127.0.0.1; id»: адресу "
+       "відхилено, команду не виконано", width_mm=140)
 para("Порівняння з authorським impossible.php. impossible валідує чотири октети через "
      "is_numeric і збирає адресу заново, але все одно викликає shell_exec. Наше рішення "
      "строгіше (filter_var відкидає '999.1.1.1', від'ємні, з пробілами) і принципово не "
@@ -584,8 +596,8 @@ para("Після виправлень виконано ./scripts/scan.sh after. 
      "спрацьовує на жодному файлі модуля exec (0 знахідок проти 6 до); загальна кількість "
      "знахідок Semgrep знизилася з 64 до 44, ERROR-рівня — з 31 до 17 (решта стосуються "
      "невиправлених навчальних модулів поза scope). Усі сім експлойтів більше не відтворюються "
-     "(evidence/VNN/repro-after.txt). Динаміку «до/після» показано на рисунку 4.1.")
-figure(os.path.join(FIG,"before_after.png"), "4.1", "Кількість знахідок та експлойтів до і після виправлень")
+     "(evidence/VNN/repro-after.txt). Динаміку «до/після» показано на рисунку 4.2.")
+figure(os.path.join(FIG,"before_after.png"), "4.2", "Кількість знахідок та експлойтів до і після виправлень")
 table_caption("4.2", "Результати «до / після»")
 add_table([
     ["Вразливість","Знахідка до","після","Експлойт до","після","Тести"],

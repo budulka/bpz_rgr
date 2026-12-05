@@ -47,7 +47,7 @@ php phpunit.phar --no-configuration tests/unit              # юніт, 20 те�
 ```bash
 cd report && ../.venv/bin/python build_report.py toc.json   # report.docx
 ../.venv/bin/python make_toc.py                             # номери сторінок змісту → toc.json (повторити збірку)
-libreoffice --headless --convert-to pdf report.docx         # report.pdf (40 с.: 21 с. основна частина + додатки А–Д)
+libreoffice --headless --convert-to pdf report.docx         # report.pdf (41 с.: 22 с. основна частина + додатки А–Д)
 ```
 Рисунки — `report/figures/` (DFD, дерево атак, діаграма «до/після»).
 
