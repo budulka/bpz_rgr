@@ -102,9 +102,13 @@ def table_caption(num, text):
     p.paragraph_format.space_before = Pt(6)
     r = p.add_run(f"Таблиця {num} — {text}"); _set_run(r, 14)
 
-def add_table(rows, header=True, widths=None, size=11):
+def add_table(rows, header=True, widths=None, size=11, fixed=False):
     t = doc.add_table(rows=0, cols=len(rows[0]))
     t.style = "Table Grid"; t.alignment = WD_TABLE_ALIGNMENT.CENTER
+    if fixed and widths:   # жорстка сітка колонок (LibreOffice ігнорує лише ширини клітинок)
+        t.autofit = False
+        for gc, w in zip(t._tbl.tblGrid.findall(qn("w:gridCol")), widths):
+            gc.set(qn("w:w"), str(int(Mm(w).twips)))
     for i, row in enumerate(rows):
         cells = t.add_row().cells
         for j, val in enumerate(row):
@@ -185,13 +189,19 @@ TOC_ITEMS = [
     (1, None, "ВИСНОВКИ"),
     (1, None, "ПЕРЕЛІК ПОСИЛАНЬ"),
     (1, None, "ДОДАТКИ"),
+    (2, "А", "Модель загроз: STRIDE і реєстр ризиків"),
+    (2, "Б", "Конфігурації інструментів і середовища"),
+    (2, "В", "Зведення звітів сканування, тріаж і докази"),
+    (2, "Г", "Лістинги виправлень"),
+    (2, "Д", "Лістинги регресійних тестів"),
 ]
+APPX = ("А", "Б", "В", "Г", "Д")
 for lvl, num, title in TOC_ITEMS:
     key = (num or title)
     p = doc.add_paragraph()
     p.paragraph_format.line_spacing_rule = WD_LINE_SPACING.ONE_POINT_FIVE
     if lvl == 2: p.paragraph_format.left_indent = Mm(8)
-    label = (f"{num} {title}" if num else title)
+    label = (f"Додаток {num}. {title}" if num in APPX else f"{num} {title}" if num else title)
     tab = p.paragraph_format
     r = p.add_run(label); _set_run(r, 14, bold=(lvl == 1))
     pg = toc_pages.get(key, "")
@@ -579,13 +589,13 @@ figure(os.path.join(FIG,"before_after.png"), "4.1", "Кількість знах
 table_caption("4.2", "Результати «до / після»")
 add_table([
     ["Вразливість","Знахідка до","після","Експлойт до","після","Тести"],
-    ["V-01 CMDi low","F-001 (ERROR)","зникла","uid=33","Invalid IP","✔"],
-    ["V-02 CMDi medium","F-002 (ERROR)","зникла","обхід '|'","відмова","✔"],
-    ["V-03 CMDi high","F-003 (ERROR)","зникла","обхід '|'","відмова","✔"],
-    ["V-04 upload","F-015","зникла","webshell","відхилено","✔"],
-    ["V-05 fi","F-006","зникла","/etc/passwd","blocked","✔"],
-    ["V-06 CSRF","F-016","зникла","без токена","403/redirect","✔"],
-    ["V-07 sqli","F-005","зникла","MD5-хеші","порожньо","✔"],
+    ["V-01 CMDi low","F-001 (ERROR)","зникла","uid=33","Invalid IP","так"],
+    ["V-02 CMDi medium","F-002 (ERROR)","зникла","обхід '|'","відмова","так"],
+    ["V-03 CMDi high","F-003 (ERROR)","зникла","обхід '|'","відмова","так"],
+    ["V-04 upload","F-015","зникла","webshell","відхилено","так"],
+    ["V-05 fi","F-006","зникла","/etc/passwd","blocked","так"],
+    ["V-06 CSRF","F-016","зникла","без токена","403/redirect","так"],
+    ["V-07 sqli","F-005","зникла","MD5-хеші","порожньо","так"],
 ], widths=[32,30,18,28,28,14], size=10)
 para("Quality gate (синергія з ЛР6, варіант 23). У .github/workflows/security-gate.yml "
      "налаштовано конвеєр: власне правило Semgrep (--error --severity ERROR), юніт-тести "
@@ -676,21 +686,167 @@ for i, r in enumerate(refs, 1):
     rr = p.add_run(f"{i}. {r}"); _set_run(rr, 12)
 
 # ===================== ДОДАТКИ =====================
+import csv, re, subprocess
+ROOT = os.path.dirname(HERE)
+
+def _rd(rel):
+    with open(os.path.join(ROOT, rel), encoding="utf-8") as f:
+        return f.read().rstrip("\n")
+
+def _md_clean(s):
+    s = s.replace("`` ` ``", "\x00")          # літерал зворотної лапки в markdown
+    return re.sub(r"[*`]", "", s).replace("\x00", "`").replace("\\|", "|").strip()
+
+def appendix(letter, title):
+    doc.add_page_break()
+    for txt in (f"ДОДАТОК {letter}", title):
+        p = doc.add_paragraph(); p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        p.paragraph_format.line_spacing_rule = WD_LINE_SPACING.ONE_POINT_FIVE
+        r = p.add_run(txt); _set_run(r, 14, bold=True)
+    doc.paragraphs[-1].paragraph_format.space_after = Pt(6)
+
+def listing(num, caption, rel, size=8):
+    p = doc.add_paragraph()
+    p.paragraph_format.line_spacing_rule = WD_LINE_SPACING.ONE_POINT_FIVE
+    p.paragraph_format.space_before = Pt(6); p.paragraph_format.keep_with_next = True
+    r = p.add_run(f"Лістинг {num} — {caption} ({rel})"); _set_run(r, 14)
+    code_block(_rd(rel), size=size)
+
+def _semgrep_by_rule(stage):
+    data = json.load(open(os.path.join(ROOT, "scans", stage, "semgrep.json")))
+    cnt = {}
+    for r in data["results"]:
+        k = (r["check_id"].split(".")[-1], r["extra"]["severity"])
+        cnt[k] = cnt.get(k, 0) + 1
+    return cnt
+
+def _trivy_sev(stage):
+    data = json.load(open(os.path.join(ROOT, "scans", stage, "trivy-image.json")))
+    cnt = {}
+    for res in data.get("Results", []):
+        for v in res.get("Vulnerabilities") or []:
+            cnt[v["Severity"]] = cnt.get(v["Severity"], 0) + 1
+    return cnt
+
+def _len(stage, name, key=None):
+    data = json.load(open(os.path.join(ROOT, "scans", stage, name)))
+    return len(data[key] if key else data)
+
 heading("Додатки", level=1, pagebreak=True)
-para("Додаток А. Повна таблиця STRIDE (T-01…T-24) і реєстр ризиків (R-01…R-18) — файли "
-     "threat-model/threat_model.md та threat-model/risk_register.csv репозиторію.")
-para("Додаток Б. Власне правило Semgrep (semgrep-rules/php-os-command-injection.yml), скрипт "
-     "scripts/scan.sh і docker-compose.yml.")
-para("Додаток В. Сирі звіти сканерів — scans/before/ та scans/after/ (semgrep.json, "
-     "trivy-image.json, sbom.cdx.json, gitleaks.json); зведений тріаж — triage/findings.csv.")
-para("Додаток Г. Лістинги виправлень (app/dvwa/includes/net_validate.php, виправлені "
-     "source-файли) і тести (tests/unit/NetValidateTest.php, tests/security/). Докази — "
-     "evidence/ (V-01…V-07, isolation, ci-gate, tests-red/green).")
-para("")
-para("А.1. Докази ізоляції стенда:", bold=False)
-bullet("контейнер без вихідного маршруту: спроба curl назовні з контейнера завершується помилкою;")
-bullet("порт застосунку опубліковано лише на 127.0.0.1:8080 (ss -tlnp);")
-bullet("з іншого пристрою в тій же мережі стенд недоступний. (evidence/isolation/)")
+para("До звіту додано такі додатки:")
+bullet("Додаток А — повна таблиця STRIDE і реєстр ризиків;")
+bullet("Додаток Б — конфігурації інструментів і середовища розгортання;")
+bullet("Додаток В — зведення звітів сканування «до/після», тріаж, докази ізоляції та CI-gate;")
+bullet("Додаток Г — лістинги виправлень;")
+bullet("Додаток Д — лістинги регресійних тестів.")
+para("Повні машиночитані звіти сканерів (semgrep.json, trivy-fs.json, trivy-image.json, "
+     "sbom.cdx.json, gitleaks.json) через обсяг (тисячі записів) наведено в репозиторії в каталогах "
+     "scans/before/ і scans/after/; у додатку В подано їх зведення, обчислене безпосередньо з цих файлів.")
+
+# ---------- А ----------
+appendix("А", "Модель загроз: повна таблиця STRIDE і реєстр ризиків")
+table_caption("А.1", "Загрози за STRIDE (T-01…T-24)")
+rows = [["ID", "Елемент", "STRIDE", "Загроза", "CWE"]]
+for line in _rd("threat-model/threat_model.md").splitlines():
+    if line.startswith("| T-"):
+        cells = [_md_clean(c) for c in re.split(r"(?<!\\)\|", line)[1:-1]]
+        rows.append(cells[:5])
+add_table(rows, widths=[13, 30, 18, 87, 27], size=9, fixed=True)
+
+table_caption("А.2", "Реєстр ризиків (R-01…R-18)")
+with open(os.path.join(ROOT, "threat-model/risk_register.csv"), encoding="utf-8") as f:
+    rr = list(csv.DictReader(f, delimiter=";"))
+rows = [["ID", "Загроза", "STRIDE", "Вектор CVSS v3.1", "Бал", "Рівень", "Рішення"]]
+for r in rr:
+    rows.append([r["ID"], r["Загроза"], r["STRIDE"],
+                 r["CVSS v3.1 вектор"].replace("CVSS:3.1/", "").replace("/", "/​"),
+                 r["Бал"], r["Рівень"], r["Рішення"]])
+add_table(rows, widths=[12, 58, 17, 38, 10, 18, 20], size=9, fixed=True)
+
+# ---------- Б ----------
+appendix("Б", "Конфігурації інструментів і середовища")
+table_caption("Б.1", "Версії інструментів (scans/before/tool-versions.txt)")
+vers = [l.strip() for l in _rd("scans/before/tool-versions.txt").splitlines() if l.strip()]
+add_table([["Інструмент", "Версія"], ["Semgrep", vers[0]],
+           ["Trivy", vers[1].replace("Version: ", "")], ["gitleaks", vers[2]]],
+          widths=[60, 60], size=11, fixed=True)
+listing("Б.1", "власне taint-правило Semgrep для CWE-78", "semgrep-rules/php-os-command-injection.yml")
+listing("Б.2", "скрипт сканування «до/після»", "scripts/scan.sh")
+listing("Б.3", "ізольований стенд", "docker-compose.yml")
+listing("Б.4", "конвеєр CI із quality gate", ".github/workflows/security-gate.yml")
+
+# ---------- В ----------
+appendix("В", "Зведення звітів сканування, тріаж і докази")
+table_caption("В.1", "Знахідки Semgrep за правилами (scans/*/semgrep.json)")
+b, a = _semgrep_by_rule("before"), _semgrep_by_rule("after")
+rows = [["Правило", "Рівень", "До", "Після"]]
+for k in sorted(set(b) | set(a), key=lambda k: (-b.get(k, 0), k)):
+    rows.append([k[0], k[1], b.get(k, 0), a.get(k, 0)])
+rows.append(["Усього", "", sum(b.values()), sum(a.values())])
+add_table(rows, widths=[85, 30, 20, 20], size=10, fixed=True)
+
+table_caption("В.2", "Інші сканери (scans/*/trivy-*.json, gitleaks.json, sbom.cdx.json)")
+tb, ta = _trivy_sev("before"), _trivy_sev("after")
+rows = [["Показник", "До", "Після"]]
+for sev in ["CRITICAL", "HIGH", "MEDIUM", "LOW", "UNKNOWN"]:
+    rows.append([f"Trivy image — {sev}", tb.get(sev, 0), ta.get(sev, 0)])
+rows.append(["Trivy fs — вразливості залежностей", 0, 0])
+rows.append(["gitleaks — секрети", _len("before", "gitleaks.json"), _len("after", "gitleaks.json")])
+rows.append(["SBOM (CycloneDX) — компонентів", _len("before", "sbom.cdx.json", "components"),
+             _len("after", "sbom.cdx.json", "components")])
+add_table(rows, widths=[95, 25, 25], size=10, fixed=True)
+para("Знахідки Trivy image стосуються пакетів базового образу Debian і не залежать від коду "
+     "застосунку, тому виправлення коду їх не змінює; рішення щодо них — у розділі 5 (оновлення "
+     "базового образу). Знахідка gitleaks — хибнопозитивна (F-010).", space_before=4)
+
+table_caption("В.3", "Зведена таблиця тріажу (triage/findings.csv)")
+with open(os.path.join(ROOT, "triage/findings.csv"), encoding="utf-8") as f:
+    fr = list(csv.DictReader(f, delimiter=";"))
+rows = [["ID", "Інструмент / правило", "CWE", "Файл:рядок", "Вердикт", "Обґрунтування"]]
+for r in fr:
+    rows.append([r["ID"], f'{r["Інструмент"]}: {r["Правило"]} ({r["Серйозність"]})', r["CWE"],
+                 r["Файл:рядок"].replace("/", "/​"), r["Вердикт"], r["Обґрунтування"]])
+add_table(rows, widths=[13, 38, 18, 38, 15, 53], size=9, fixed=True)
+
+p = para("Докази ізоляції стенда (evidence/isolation/isolation.txt):", space_before=6)
+code_block(_rd("evidence/isolation/isolation.txt"), size=8)
+para("Результат CI-gate на базовій лінії та після виправлень (evidence/ci-gate/, фрагменти):",
+     space_before=6)
+gb = [l for l in _rd("evidence/ci-gate/gate-before.txt").splitlines()
+      if "Semgrep" not in l and "semgrep.dev" not in l]
+ga = [l for l in _rd("evidence/ci-gate/gate-after.txt").splitlines()
+      if "Semgrep" not in l and "semgrep.dev" not in l]
+code_block("\n".join(gb[-12:] + ["", "..."] + ga[-3:]), size=8)
+
+# ---------- Г ----------
+appendix("Г", "Лістинги виправлень")
+listing("Г.1", "валідація IPv4 за білим списком і виклик ping без оболонки",
+        "app/dvwa/includes/net_validate.php")
+listing("Г.2", "виправлений модуль exec, рівень low (V-01)", "app/vulnerabilities/exec/source/low.php")
+listing("Г.3", "виправлений модуль exec, рівень medium (V-02)", "app/vulnerabilities/exec/source/medium.php")
+listing("Г.4", "виправлений модуль exec, рівень high (V-03)", "app/vulnerabilities/exec/source/high.php")
+listing("Г.5", "виправлене завантаження файлів (V-04)", "app/vulnerabilities/upload/source/low.php")
+listing("Г.6", "виправлене включення файлів (V-05)", "app/vulnerabilities/fi/source/low.php")
+listing("Г.7", "виправлена SQL-ін'єкція (V-07)", "app/vulnerabilities/sqli/source/low.php")
+p = doc.add_paragraph()
+p.paragraph_format.line_spacing_rule = WD_LINE_SPACING.ONE_POINT_FIVE
+p.paragraph_format.space_before = Pt(6); p.paragraph_format.keep_with_next = True
+r = p.add_run("Лістинг Г.8 — анти-CSRF токен у формі exec (V-06), "
+              "git diff app/vulnerabilities/exec/index.php"); _set_run(r, 14)
+diff = subprocess.run(["git", "-C", ROOT, "diff", "-U1", "13c985c", "22b5720", "--",
+                       "app/vulnerabilities/exec/index.php"], capture_output=True, text=True).stdout
+code_block("\n".join(diff.splitlines()[4:]), size=8)
+
+# ---------- Д ----------
+appendix("Д", "Лістинги регресійних тестів")
+listing("Д.1", "юніт-тести валідації (PHPUnit)", "tests/unit/NetValidateTest.php")
+listing("Д.2", "спільні фікстури e2e-тестів (pytest)", "tests/security/conftest.py")
+listing("Д.3", "регресійні тести CMDi V-01…V-03", "tests/security/test_cmdi.py")
+listing("Д.4", "регресійні тести V-04…V-07", "tests/security/test_other.py")
+para("Результати прогону: pytest — 31 passed (evidence/tests-green.txt); PHPUnit — OK, 20 tests "
+     "(evidence/phpunit-green.txt); базова лінія до виправлень — 14 падінь (evidence/tests-red.txt).",
+     space_before=6)
+
 
 # ===================== ЗБЕРЕЖЕННЯ =====================
 out = os.path.join(HERE, "report.docx")
@@ -699,6 +855,6 @@ doc.save(out)
 markers = {}
 for lvl, num, title in TOC_ITEMS:
     key = (num or title)
-    markers[key] = (f"{num} {title}" if num else title)
+    markers[key] = (f"ДОДАТОК {num}" if num in APPX else f"{num} {title}" if num else title)
 json.dump(markers, open(os.path.join(HERE, "toc_markers.json"), "w"), ensure_ascii=False, indent=1)
 print("saved", out)

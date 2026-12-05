@@ -45,8 +45,9 @@ php phpunit.phar --no-configuration tests/unit              # юніт, 20 те�
 ## Звіт
 
 ```bash
-cd report && ../.venv/bin/python build_report.py            # report.docx (+ toc.json → 2-й прохід)
-libreoffice --headless --convert-to pdf report.docx         # report.pdf (22 с., A4, ДСТУ 3008:2015)
+cd report && ../.venv/bin/python build_report.py toc.json   # report.docx
+../.venv/bin/python make_toc.py                             # номери сторінок змісту → toc.json (повторити збірку)
+libreoffice --headless --convert-to pdf report.docx         # report.pdf (40 с.: 21 с. основна частина + додатки А–Д)
 ```
 Рисунки — `report/figures/` (DFD, дерево атак, діаграма «до/після»).
 
@@ -57,7 +58,7 @@ libreoffice --headless --convert-to pdf report.docx         # report.pdf (22 с.
 | Власне правило Semgrep (CWE-78) | 6 | 0 |
 | Усього Semgrep | 64 | 44 |
 | Підтверджені експлойти (V-01…V-07) | 7 | 0 |
-| Регресійні тести | 14 падінь | 31/31 + 20/20 ✔ |
+| Регресійні тести | 14 падінь | 31/31 + 20/20 |
 | CI-gate (блок на HIGH) | червоний (exit 1) | зелений (exit 0) |
 
 CI: `.github/workflows/security-gate.yml`. Фінальний тег: `rgr-final`.
