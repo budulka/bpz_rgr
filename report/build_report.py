@@ -146,7 +146,7 @@ def title_page():
                       ("НАЦІОНАЛЬНИЙ ТЕХНІЧНИЙ УНІВЕРСИТЕТ УКРАЇНИ",12,0),
                       ("«КИЇВСЬКИЙ ПОЛІТЕХНІЧНИЙ ІНСТИТУТ ІМЕНІ ІГОРЯ СІКОРСЬКОГО»",12,6)]:
         p = para(t, align="center", size=sz, bold=True, first_indent=False, space_after=sp)
-    para("Кафедра обчислювальної техніки", align="center", first_indent=False, space_after=0)
+    para("Кафедра інформатики та програмної інженерії", align="center", first_indent=False, space_after=0)
     para("Дисципліна «Безпека програмного забезпечення»", align="center", first_indent=False)
     for _ in range(4): para("", first_indent=False)
     para("РОЗРАХУНКОВО-ГРАФІЧНА РОБОТА", align="center", size=16, bold=True, first_indent=False, space_before=12)
