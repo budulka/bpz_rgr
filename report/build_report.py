@@ -156,7 +156,7 @@ def title_page():
          align="center", size=14, italic=True, first_indent=False, space_after=6)
     for _ in range(5): para("", first_indent=False)
     para("Виконав: студент групи ІП-33", align="right", first_indent=False)
-    para("________________________", align="right", first_indent=False)
+    para("Хорошун Павло", align="right", first_indent=False)
     para("Перевірив: ________________________", align="right", first_indent=False, space_before=6)
     for _ in range(4): para("", first_indent=False)
     para("Київ — 2026", align="center", first_indent=False)
@@ -260,8 +260,8 @@ add_table([
 para("Структура репозиторію містить: app/ — код DVWA з виправленнями; semgrep-rules/ — власне "
      "правило; scans/{before,after}/ — сирі звіти сканерів; triage/findings.csv — зведений "
      "тріаж; threat-model/ — модель загроз; evidence/ — докази; tests/ — юніт- і e2e-тести; "
-     "scripts/ — scan.sh і скрипти відтворення; .github/workflows/ — CI-gate. Посилання на "
-     "репозиторій і хеш фінального коміту наведено у висновках (тег rgr-final).")
+     "scripts/ — scan.sh і скрипти відтворення; .github/workflows/ — CI-gate. Репозиторій: "
+     "https://github.com/budulka/bpz_rgr, тег rgr-final (див. висновки).")
 
 # ===================== РОЗДІЛ 1 =====================
 heading("Опис системи та модель загроз", level=1, number="1", pagebreak=True)
@@ -655,8 +655,10 @@ para("Усі вразливості усунено за принципом «д�
      "(червоний на базовій лінії → зелений після). Обмеження роботи: аудит навчального "
      "застосунку в ізоляції; низка навмисних механік DVWA (рівень через cookie) лишається як "
      "прийнятий ризик із рекомендаціями для продакшн-топології.")
-para("Репозиторій (стенд, виправлення, тести, сканери, CI) — тег rgr-final; хеш фінального "
-     "коміту наведено в README та супровідних матеріалах.")
+para("Репозиторій (стенд, виправлення, тести, сканери, CI): https://github.com/budulka/bpz_rgr. "
+     "Зданій роботі відповідає коміт, позначений тегом rgr-final "
+     "(https://github.com/budulka/bpz_rgr/tree/rgr-final); повний хеш цього коміту вказано "
+     "в поданні роботи в Google Classroom.")
 
 # ===================== ПЕРЕЛІК ПОСИЛАНЬ =====================
 heading("Перелік посилань", level=1, pagebreak=True)

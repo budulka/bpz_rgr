@@ -62,3 +62,5 @@ libreoffice --headless --convert-to pdf report.docx         # report.pdf (40 с.
 | CI-gate (блок на HIGH) | червоний (exit 1) | зелений (exit 0) |
 
 CI: `.github/workflows/security-gate.yml`. Фінальний тег: `rgr-final`.
+
+Репозиторій: https://github.com/budulka/bpz_rgr · виконав: Хорошун Павло, ІП-33.
