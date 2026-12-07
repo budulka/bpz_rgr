@@ -495,8 +495,11 @@ vuln_card("04","Завантаження файлу з виконанням ко
     "hackable/uploads/ виконується Apache.",
     "Завантажено v04shell.php з нешкідливим вмістом (друкує маркер і вивід id), потім відкрито "
     "/hackable/uploads/v04shell.php.",
-    "Відповідь містить V04MARKER:uid=33(www-data) — завантажений PHP виконано сервером. "
-    "evidence/V-04/, v04.sh.")
+    "Відповідь містить V04MARKER:uid=33(www-data) — завантажений PHP виконано сервером "
+    "(рисунок 3.3). evidence/V-04/, v04.sh.")
+figure(os.path.join(FIG,"v04_before.png"), "3.3",
+       "Браузер відкриває завантажений v04shell.php: сервер виконав PHP і повернув uid=33(www-data)",
+       width_mm=140)
 
 vuln_card("05","Включення локального файлу (fi)",
     "GET /vulnerabilities/fi/?page=...; vulnerabilities/fi/source/low.php",
@@ -507,7 +510,10 @@ vuln_card("05","Включення локального файлу (fi)",
     "шлях читається/виконується.",
     "Надіслано ?page=/etc/passwd.",
     "У відповіді присутні рядки root:x:0:0:... і www-data:... — вміст /etc/passwd контейнера "
-    "прочитано. RFI відтворювалося б лише з хоста всередині стенда. evidence/V-05/, v05.sh.")
+    "прочитано (рисунок 3.4). RFI відтворювалося б лише з хоста всередині стенда. evidence/V-05/, v05.sh.")
+figure(os.path.join(FIG,"v05_before.png"), "3.4",
+       "Відповідь на ?page=/etc/passwd: вміст системного файлу /etc/passwd виведено на сторінці",
+       width_mm=140)
 
 vuln_card("06","CSRF у формі Command Injection",
     "POST /vulnerabilities/exec/ без user_token; модуль exec (low/medium/high)",
@@ -518,7 +524,11 @@ vuln_card("06","CSRF у формі Command Injection",
     "Referer. Сторонній сайт може автовідправити форму в сесії жертви.",
     "Запит без user_token із підробленими Origin/Referer на evil.example; демо-сторінка "
     "evidence/V-06/attacker.html автоматично відправляє форму.",
-    "Запит без токена виконує команду (uid=33): ланцюжок CSRF→CMDi підтверджено. evidence/V-06/.")
+    "Запит без токена виконує команду (uid=33): ланцюжок CSRF→CMDi підтверджено (рисунок 3.5). "
+    "evidence/V-06/.")
+figure(os.path.join(FIG,"v06_before.png"), "3.5",
+       "Відповідь на POST без user_token із чужим Origin (evil.example): команду виконано "
+       "(uid=33), тобто форма не захищена від CSRF", width_mm=140)
 
 vuln_card("07","SQL-ін'єкція → витяг хешів паролів",
     "GET /vulnerabilities/sqli/?id=...; vulnerabilities/sqli/source/low.php",
@@ -529,7 +539,11 @@ vuln_card("07","SQL-ін'єкція → витяг хешів паролів",
     "дочитати довільні стовпці.",
     "Надіслано id=«' UNION SELECT user, password FROM users-- -».",
     "У відповіді повернуто логіни та MD5-хеші паролів (admin → 5f4dcc3b5aa765d61d8327deb882cf99 "
-    "тощо) — демонструє також CWE-916 (MD5 без солі). evidence/V-07/, v07.sh.")
+    "тощо) — демонструє також CWE-916 (MD5 без солі). Результат показано на рисунку 3.6. "
+    "evidence/V-07/, v07.sh.")
+figure(os.path.join(FIG,"v07_before.png"), "3.6",
+       "Відповідь на ' UNION SELECT user, password FROM users-- -: виведено логіни та MD5-хеші "
+       "паролів усіх користувачів", width_mm=140)
 
 # ===================== РОЗДІЛ 4 =====================
 heading("Усунення та регресійні тести", level=1, number="4", pagebreak=True)
