@@ -19,8 +19,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
       - name: Install Semgrep
-        run: pipx install semgrep==1.86.0
+        run: pip install semgrep==1.86.0
       - name: Run custom OS-command-injection rule (fail on any HIGH finding)
         run: |
           # --error: ненульовий код виходу за наявності знахідок -> блокує складання.
