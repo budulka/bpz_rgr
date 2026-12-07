@@ -59,8 +59,27 @@ jobs:
             code=$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/login.php || true)
             [ "$code" = "200" ] && break; sleep 2
           done
-          # Ініціалізація БД DVWA
-          curl -s http://127.0.0.1:8080/setup.php -o /dev/null
+          # Ініціалізація БД DVWA: GET дає cookie+CSRF-токен, POST create_db створює/сідить базу.
+          # Повторюємо, доки адмін-логін не запрацює (переживає повільний старт MariaDB).
+          JAR=/tmp/dvwa.jar
+          for i in $(seq 1 30); do
+            tok=$(curl -s -c "$JAR" http://127.0.0.1:8080/setup.php \
+              | grep -oP "user_token'[^>]*value='\K[0-9a-f]+" | head -1)
+            curl -s -b "$JAR" -c "$JAR" \
+              --data-urlencode "create_db=Create / Reset Database" \
+              --data-urlencode "user_token=$tok" \
+              http://127.0.0.1:8080/setup.php -o /dev/null
+            ltok=$(curl -s -c "$JAR" http://127.0.0.1:8080/login.php \
+              | grep -oP "user_token'[^>]*value='\K[0-9a-f]+" | head -1)
+            curl -s -b "$JAR" -c "$JAR" \
+              --data-urlencode "username=admin" --data-urlencode "password=password" \
+              --data-urlencode "Login=Login" --data-urlencode "user_token=$ltok" \
+              http://127.0.0.1:8080/login.php -o /dev/null
+            if curl -s -b "$JAR" http://127.0.0.1:8080/index.php | grep -qi "Logout"; then
+              echo "DVWA database ready"; break
+            fi
+            echo "waiting for DVWA DB... ($i)"; sleep 3
+          done
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
