@@ -23,7 +23,7 @@ jobs:
         with:
           python-version: '3.12'
       - name: Install Semgrep
-        run: pip install semgrep==1.86.0
+        run: pip install "setuptools<81" semgrep==1.86.0
       - name: Run custom OS-command-injection rule (fail on any HIGH finding)
         run: |
           # --error: ненульовий код виходу за наявності знахідок -> блокує складання.
